@@ -49,7 +49,7 @@ def gmm_target(X,w,c,rootdir,filepath,modelpath,targetname,covtype='diag'):
     if not os.path.exists(rootdir+'data/'):
         os.mkdir(rootdir+'data/')
     if not os.path.exists(rootdir+'model/'):
-        os.mkdir(rot90+'model/')
+        os.mkdir(rootdir+'model/')
     if os.path.exists(filepath):
         pass
     else:
