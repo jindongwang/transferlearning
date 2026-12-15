@@ -67,6 +67,11 @@ Related Codes:
 - By topic: [doc/awesome_papers.md](/doc/awesome_paper.md)
 - By date: [doc/awesome_paper_date.md](/doc/awesome_paper_date.md)
 
+*Updated at 2026-12-15:*
+
+- JMLR 2026 Knowledge Cascade: Reverse Knowledge Distillation on Nonparametric Multivariate Functional Estimation [[paper](https://jmlr.org/papers/v27/23-0359.html)]
+  - Reverse knowledge distillation: a small student model guides the training of a larger teacher model
+
 *Updated at 2024-02-18:*
 
 - Simulations of Common Unsupervised Domain Adaptation Algorithms for Image Classification [[arxiv](https://arxiv.org/abs/2502.10694)]

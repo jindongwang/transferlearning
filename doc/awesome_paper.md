@@ -611,6 +611,9 @@ Here, we list some papers by topic. For list by date, please refer to [papers by
 
 ## Knowledge distillation
 
+- JMLR 2026 Knowledge Cascade: Reverse Knowledge Distillation on Nonparametric Multivariate Functional Estimation [[paper](https://jmlr.org/papers/v27/23-0359.html)]
+  - Reverse knowledge distillation: a small student model guides the training of a larger teacher model
+
 - NeurIPS'22 Respecting Transfer Gap in Knowledge Distillation [[arxiv](http://arxiv.org/abs/2210.12787)]
   - Transfer gap in distillation 知识蒸馏中的迁移gap
 
