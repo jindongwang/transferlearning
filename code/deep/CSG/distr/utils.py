@@ -78,7 +78,7 @@ def wrap4_multi_batchdims(fn, ndim_vars = 1):
     """
     allowed_types = [int, list, tuple]
     if type(ndim_vars) not in allowed_types:
-        raise ValueError("`ndim_vars` must be within types {allowed_types}")
+        raise ValueError(f"`ndim_vars` must be within types {allowed_types}")
 
     def fn_new(*args, **kwargs):
         keys = tuple(kwargs.keys())
