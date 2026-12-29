@@ -54,16 +54,18 @@ def proxy_a_distance(source_X, target_X):
 
 def estimate_mu(_X1, _Y1, _X2, _Y2):
     adist_m = proxy_a_distance(_X1, _X2)
-    C = len(np.unique(_Y1))
     epsilon = 1e-3
     list_adist_c = []
-    for i in range(1, C + 1):
-        ind_i, ind_j = np.where(_Y1 == i), np.where(_Y2 == i)
-        Xsi = _X1[ind_i[0], :]
-        Xtj = _X2[ind_j[0], :]
-        adist_i = proxy_a_distance(Xsi, Xtj)
-        list_adist_c.append(adist_i)
-    adist_c = sum(list_adist_c) / C
+    # A domain classifier needs examples from both domains.
+    for label in np.intersect1d(_Y1, _Y2):
+        Xsi = _X1[_Y1.ravel() == label]
+        Xtj = _X2[_Y2.ravel() == label]
+        list_adist_c.append(proxy_a_distance(Xsi, Xtj))
+    if not list_adist_c:
+        return 0
+    adist_c = sum(list_adist_c) / len(list_adist_c)
+    if adist_c + adist_m == 0:
+        return 0
     mu = adist_c / (adist_c + adist_m)
     if mu > 1:
         mu = 1
@@ -109,7 +111,8 @@ class BDA:
         m, n = X.shape
         ns, nt = len(Xs), len(Xt)
         e = np.vstack((1 / ns * np.ones((ns, 1)), -1 / nt * np.ones((nt, 1))))
-        C = len(np.unique(Ys))
+        classes = np.unique(Ys)
+        M0 = e * e.T * len(classes)
         H = np.eye(n) - 1 / n * np.ones((n, n))
         mu = self.mu
         M = 0
@@ -117,28 +120,24 @@ class BDA:
         Xs_new = None
         for t in range(self.T):
             N = 0
-            M0 = e * e.T * C
             if Y_tar_pseudo is not None and len(Y_tar_pseudo) == nt:
-                for c in range(1, C + 1):
+                for c in classes:
                     e = np.zeros((n, 1))
-                    Ns = len(Ys[np.where(Ys == c)])
-                    Nt = len(Y_tar_pseudo[np.where(Y_tar_pseudo == c)])
+                    source_idx = np.flatnonzero(Ys == c)
+                    target_idx = np.flatnonzero(Y_tar_pseudo == c)
+                    Ns, Nt = len(source_idx), len(target_idx)
 
                     if self.mode == 'WBDA':
-                        Ps = Ns / len(Ys)
-                        Pt = Nt / len(Y_tar_pseudo)
+                        Ps = Ns / ns
+                        Pt = Nt / nt
                         alpha = Pt / Ps
                         mu = 1
                     else:
                         alpha = 1
 
-                    tt = Ys == c
-                    e[np.where(tt == True)] = 1 / Ns
-                    yy = Y_tar_pseudo == c
-                    ind = np.where(yy == True)
-                    inds = [item + ns for item in ind]
-                    e[tuple(inds)] = -alpha / Nt
-                    e[np.isinf(e)] = 0
+                    e[source_idx] = 1 / Ns
+                    if Nt:
+                        e[ns + target_idx] = -alpha / Nt
                     N = N + np.dot(e, e.T)
 
             # In BDA, mu can be set or automatically estimated using A-distance
